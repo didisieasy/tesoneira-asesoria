@@ -12,16 +12,45 @@ const motivos = [
   "Outro",
 ];
 
+interface FormData {
+  nome: string;
+  email: string;
+  motivo: string;
+  mensaxe: string;
+}
+
+const emptyForm: FormData = {
+  nome: "",
+  email: "",
+  motivo: "",
+  mensaxe: "",
+};
+
 /**
  * Formulario de contacto simulado — non envía datos reais.
  */
 export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
+  const [formData, setFormData] = useState<FormData>(emptyForm);
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+
     // Simulación: non hai envío real de datos
+    setFormData({
+      nome: data.get("nome") as string,
+      email: data.get("email") as string,
+      motivo: data.get("motivo") as string,
+      mensaxe: data.get("mensaxe") as string,
+    });
     setSubmitted(true);
+  };
+
+  const handleReset = () => {
+    setSubmitted(false);
+    setFormData(emptyForm);
   };
 
   return (
@@ -82,24 +111,62 @@ export default function ContactForm() {
           {/* Formulario */}
           <div className="card-base">
             {submitted ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent">
-                  <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
+              <div className="py-6">
+                <div className="flex flex-col items-center text-center">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent">
+                    <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-semibold text-primary">
+                    A túa consulta foi recibida correctamente
+                  </h3>
+                  <p className="mt-2 text-sm text-gray-600">
+                    Enviouse unha copia ao teu correo.
+                  </p>
                 </div>
-                <h3 className="text-lg font-semibold text-primary">Consulta simulada enviada</h3>
-                <p className="mt-2 text-sm text-gray-600">
-                  Grazas pola túa mensaxe. Este formulario é parte dunha simulación académica e
-                  non envía datos reais.
+
+                {/* Resumo da consulta */}
+                <div className="mt-6 rounded-xl border border-gray-100 bg-surface-muted p-5">
+                  <h4 className="mb-3 text-sm font-semibold uppercase tracking-wider text-accent">
+                    Resumo da consulta
+                  </h4>
+                  <dl className="space-y-3 text-sm">
+                    <div>
+                      <dt className="font-medium text-primary">Nome</dt>
+                      <dd className="mt-0.5 text-gray-600">{formData.nome}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-primary">Email</dt>
+                      <dd className="mt-0.5 text-gray-600">{formData.email}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-primary">Motivo</dt>
+                      <dd className="mt-0.5 text-gray-600">{formData.motivo}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-primary">Mensaxe</dt>
+                      <dd className="mt-0.5 whitespace-pre-wrap text-gray-600">
+                        {formData.mensaxe}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <p className="mt-4 text-center text-xs text-gray-500">
+                  Este formulario forma parte dunha simulación académica e non almacena datos
+                  persoais.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="mt-6 text-sm font-semibold text-accent hover:text-accent-light"
-                >
-                  Enviar outra consulta
-                </button>
+
+                <div className="mt-6 text-center">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="text-sm font-semibold text-accent hover:text-accent-light"
+                  >
+                    Enviar outra consulta
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
@@ -168,7 +235,8 @@ export default function ContactForm() {
                 </div>
 
                 <p className="text-xs text-gray-500">
-                  Este formulario forma parte dunha simulación académica e non envía datos reais.
+                  Este formulario forma parte dunha simulación académica e non almacena datos
+                  persoais.
                 </p>
 
                 <button type="submit" className="btn-primary w-full">
